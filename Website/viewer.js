@@ -3,7 +3,7 @@
 // - On a phone held upright the stage is rotated 90deg, so slides always show in landscape
 //   (turn the phone to read; when the browser itself turns, the stage un-rotates).
 // - Custom swipe that follows the finger, in both orientations; pinch-zoom stays available.
-// - Lazy loading of images near the current slide (attributes set by package-web.mjs).
+// - Lazy loading of images near the current slide (including matched day and night views).
 (() => {
   const deck = document.getElementById('deck');
   const track = document.getElementById('track');
@@ -18,11 +18,35 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pad = n => String(n).padStart(2, '0');
   let i = 0, W = innerWidth, H = innerHeight, portrait = false;
+  const lighting = deck.querySelector('.lighting');
+  const lightingButtons = [...lighting.querySelectorAll('button[data-lighting]')];
+  let mode = sessionStorageGet('rezki-lighting') === 'night' ? 'night' : 'day';
+
+  function syncLighting() {
+    lightingButtons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.lighting === mode));
+    });
+    loadNear(i);
+  }
+
+  lightingButtons.forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.lighting;
+    sessionStorageSet('rezki-lighting', mode);
+    syncLighting();
+  }));
 
   // ---- lazy loading ----
   const loadNear = k => {
     for (let j = k - 1; j <= k + 2; j++) {
-      const s = slots[j]; if (!s || s.dataset.ready) continue; s.dataset.ready = '1';
+      const s = slots[j];
+      if (!s) continue;
+      s.querySelectorAll('img[data-day][data-night]').forEach(img => {
+        const url = img.dataset[mode];
+        img.removeAttribute('data-src');
+        if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+      });
+      if (s.dataset.ready) continue;
+      s.dataset.ready = '1';
       s.querySelectorAll('[data-srcset]').forEach(el => { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); });
       s.querySelectorAll('[data-src]').forEach(el => { el.src = el.dataset.src; el.removeAttribute('data-src'); });
       s.querySelectorAll('[data-bg]').forEach(el => { el.style.cssText += ';' + el.dataset.bg; el.removeAttribute('data-bg'); });
@@ -46,7 +70,7 @@
     if (portrait && !sessionStorageGet('hinted')) { hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 3800); sessionStorageSet('hinted'); }
   };
   function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
-  function sessionStorageSet(k) { try { sessionStorage.setItem(k, '1'); } catch {} }
+  function sessionStorageSet(k, value = '1') { try { sessionStorage.setItem(k, value); } catch {} }
 
   const indexOfSlide = id => slots.findIndex(slot => slot.firstElementChild.id === id);
 
@@ -71,7 +95,7 @@
   const zoomed = () => window.visualViewport && visualViewport.scale > 1.02;
   deck.addEventListener('pointerdown', e => {
     if (!e.isPrimary) { start = null; go(i); return; }
-    if (e.button > 0 || zoomed() || e.target.closest('.ctrl')) return;
+    if (e.button > 0 || zoomed() || e.target.closest('.ctrl, .lighting')) return;
     start = { x: local(e), y: across(e), t: performance.now(), id: e.pointerId };
     dragging = false;
   });
@@ -102,7 +126,13 @@
   deck.addEventListener('pointerup', end);
   deck.addEventListener('pointercancel', e => { if (start) { start = null; go(i); } });
   // swallow the click that ends a drag (e.g. on a contents link)
-  deck.addEventListener('click', e => { if (dragging) { e.preventDefault(); e.stopPropagation(); dragging = false; } }, true);
+  deck.addEventListener('click', e => {
+    if (!dragging) return;
+    dragging = false;
+    if (e.target.closest('.ctrl, .lighting')) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   // pinch-zoom: let the browser pan freely while zoomed in
   window.visualViewport?.addEventListener('resize', () => deck.classList.toggle('is-zoomed', zoomed()));
@@ -161,6 +191,10 @@
   addEventListener('hashchange', () => go(indexOfSlide(location.hash.slice(1))));
   addEventListener('resize', layout);
   screen.orientation?.addEventListener?.('change', () => setTimeout(layout, 60));
-  layout(); go(indexOfSlide(location.hash.slice(1)), false); wake();
+  layout();
+  go(indexOfSlide(location.hash.slice(1)), false);
+  syncLighting();
+  lighting.hidden = false;
+  wake();
   if (reduced.matches) track.style.transitionDuration = '0s';
 })();
