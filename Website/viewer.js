@@ -29,10 +29,17 @@
     loadNear(i);
   }
 
+  const switchSound = new Audio('assets/switch-click.wav');
+  switchSound.preload = 'auto';
+
   lightingButtons.forEach(button => button.addEventListener('click', () => {
-    mode = button.dataset.lighting;
+    const selectedMode = button.dataset.lighting;
+    if (selectedMode === mode) return;
+    mode = selectedMode;
     sessionStorageSet('rezki-lighting', mode);
     syncLighting();
+    switchSound.currentTime = 0;
+    switchSound.play().catch(() => {});
   }));
 
   // ---- lazy loading ----
