@@ -70,5 +70,7 @@
   .track, .ctrl, .hint { transition: none !important; }
 }
 
-.objects img { object-fit: contain; background: white; padding: 13%; box-sizing: border-box; mix-blend-mode: multiply; }
+.objects { gap: 22px 16px; }
+.objects img { aspect-ratio: 1; border: 0; }
+.objects figcaption { margin-top: 7px; }
 #mobilier .display { font-size: 78px; }
