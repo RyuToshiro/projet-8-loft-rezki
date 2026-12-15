@@ -69,3 +69,6 @@
 @media (prefers-reduced-motion: reduce) {
   .track, .ctrl, .hint { transition: none !important; }
 }
+
+.objects img { object-fit: contain; background: white; padding: 13%; box-sizing: border-box; mix-blend-mode: multiply; }
+#mobilier .display { font-size: 78px; }
