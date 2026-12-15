@@ -74,3 +74,10 @@
 .objects img { aspect-ratio: 1; border: 0; }
 .objects figcaption { margin-top: 7px; }
 #mobilier .display { font-size: 78px; }
+
+.cover__foot { grid-template-columns: .75fr 1.55fr 1fr; bottom: 65px; }
+.cover__foot .k { color: var(--light); }
+.close__c { top: 46%; }
+.close__merci { margin-top: 36px; }
+.closing-link { font-size: 18px; }
+.intro__text .lede + .lede { margin-top: 18px; }
