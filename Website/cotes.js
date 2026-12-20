@@ -137,6 +137,11 @@ function syncSheets(){
   const [id,n]=location.hash.slice(1).split('/');
   for(const key of Object.keys(rooms))if(sheetId(key)===id)showSheet(key,Number(n||1)-1);
 }
-for(const key of Object.keys(rooms))showSheet(key);
+function loadSheet(id) {
+  const key = Object.keys(rooms).find(k => sheetId(k) === id);
+  if (key && !document.querySelector('#'+id+' .plate')) showSheet(key);
+}
+window.addEventListener('rezki-slide', e => loadSheet(e.detail));
+loadSheet(document.querySelector('.slot:not([inert]) .page')?.id);
 window.addEventListener('hashchange',syncSheets);
 syncSheets();

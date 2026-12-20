@@ -8,6 +8,7 @@
   const deck = document.getElementById('deck');
   const track = document.getElementById('track');
   if (!deck || !track || matchMedia('print').matches) return;
+  deck.addEventListener('scroll', () => { deck.scrollLeft = deck.scrollTop = 0; });
   const slots = [...track.querySelectorAll('.slot')];
   const count = document.getElementById('count');
   const ctrl = deck.querySelector('.ctrl');
@@ -33,7 +34,7 @@
   const switchSound = new Audio('assets/switch-click.wav');
   switchSound.volume = 0.38;
   switchSound.preservesPitch = false;
-  switchSound.preload = 'auto';
+  switchSound.preload = 'none';
 
   lightingButtons.forEach(button => button.addEventListener('click', () => {
     const selectedMode = button.dataset.lighting;
@@ -69,34 +70,53 @@
     img.after(old);
     img.src = url;
     const fade = old.animate([{opacity:1},{opacity:0}], {duration:460,easing:'ease-in-out'});
-    fade.finished.finally(()=>old.remove());
+    fade.finished.then(()=>old.remove(),()=>old.remove());
   }
   // ---- lazy loading ----
+  const touch = coarse.matches || navigator.maxTouchPoints > 0;
+
+  const mobileImages = touch && Math.max(innerWidth,innerHeight) * devicePixelRatio <= 2560;
+  const source = url => mobileImages ? url.replace(/^assets\/(day|night)\//,'assets/mobile/$1/') : url;
+  const photoSource = (img, lighting) => deck.classList.contains('immersive') && img.matches('.bleed') ? img.dataset[lighting] : source(img.dataset[lighting]);
+  function prepare(j, active) {
+    const slot = slots[j];
+    if (!slot) return;
+    slot.querySelectorAll('img[data-day][data-night]').forEach(img => {
+      img.fetchPriority = active ? 'high' : 'low';
+      img.removeAttribute('data-src');
+      displayImage(img, photoSource(img,mode), active);
+    });
+    if (slot.dataset.ready) return;
+    slot.dataset.ready = '1';
+    slot.querySelectorAll('[data-srcset]').forEach(el => el.srcset = el.dataset.srcset);
+    slot.querySelectorAll('[data-src]').forEach(el => el.src = el.dataset.src);
+    slot.querySelectorAll('[data-bg]').forEach(el => el.style.cssText += ';' + el.dataset.bg);
+  }
   const loadNear = k => {
     clearTimeout(preloadTimer);
-    preloadTimer = setTimeout(() => {
+    prepare(k,true);
+    window.dispatchEvent(new CustomEvent('rezki-slide',{detail:slots[k].firstElementChild.id}));
+    if (navigator.connection?.saveData) return;
+    preloadTimer = setTimeout(async () => {
       const photo = slots[k].querySelector('img.bleed[data-day]');
-      if (!photo || navigator.connection?.saveData) return;
-      alternate = new Image();
-      alternate.fetchPriority = 'low';
-      alternate.src = photo.dataset[mode === 'day' ? 'night' : 'day'];
-    }, 450);
-    for (let j = k - 1; j <= k + 2; j++) {
-      const s = slots[j];
-      if (!s) continue;
-      s.querySelectorAll('img[data-day][data-night]').forEach(img => {
-        const url = img.dataset[mode];
-        img.removeAttribute('data-src');
-        displayImage(img, url, j === k);
-      });
-      if (s.dataset.ready) continue;
-      s.dataset.ready = '1';
-      s.querySelectorAll('[data-srcset]').forEach(el => { el.srcset = el.dataset.srcset; el.removeAttribute('data-srcset'); });
-      s.querySelectorAll('[data-src]').forEach(el => { el.src = el.dataset.src; el.removeAttribute('data-src'); });
-      s.querySelectorAll('[data-bg]').forEach(el => { el.style.cssText += ';' + el.dataset.bg; el.removeAttribute('data-bg'); });
-    }
+      if (photo) await photo.decode().catch(()=>{});
+      if (k !== i) return;
+      prepare(k+1,false);
+      if (k > 1) prepare(k-1,false);
+      if (photo) {
+        alternate = new Image();
+        alternate.fetchPriority = 'low';
+        alternate.src = photoSource(photo,mode === 'day' ? 'night' : 'day');
+      }
+    },k===0 ? 1250 : 240);
   };
+  const fit = document.getElementById('fit-photo');
 
+  fit.onclick = () => {
+    const full = deck.classList.toggle('fit-photo');
+    fit.setAttribute('aria-pressed',String(full));
+    fit.textContent = full ? 'Remplir' : 'Vue entière';
+  };
   // ---- layout ----
   const place = (offset = 0, animate = false) => {
     track.classList.toggle('is-animating', animate);
@@ -107,11 +127,15 @@
     portrait = (coarse.matches || navigator.maxTouchPoints > 0 || vw <= 600) && vh > vw;
     W = portrait ? vh : vw; H = portrait ? vw : vh;
     deck.classList.toggle('is-portrait', portrait);
+    deck.classList.toggle('phone', H <= 600 || W <= 850);
     const st = document.documentElement.style;
+    st.setProperty('--viewport-height', vh + 'px');
     st.setProperty('--W', W + 'px'); st.setProperty('--H', H + 'px');
-    st.setProperty('--s', Math.min(W / 1600, (H - 54) / 900));
+    const scale = Math.min(W / 1600, (H - 54) / 900);
+    st.setProperty('--s', scale);
+    st.setProperty('--bar', 54 / scale + 'px');
     place();
-    if (portrait && !sessionStorageGet('hinted')) { hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 3800); sessionStorageSet('hinted'); }
+    if (portrait && i===0 && !location.hash && !sessionStorageGet('hinted')) { hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 3800); sessionStorageSet('hinted'); }
   };
   function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
   function sessionStorageSet(k, value = '1') { try { sessionStorage.setItem(k, value); } catch {} }
@@ -141,12 +165,29 @@
   }
   const go = (k, animate = true) => {
     const oldIndex = i;
+    if (k !== i) hint.classList.remove('show');
     const focused = document.activeElement;
     const leavingSlide = slots[i].contains(focused);
     i = Math.max(0, Math.min(slots.length - 1, k));
-    slots.forEach((slot, index) => { slot.inert = index !== i; });
+    slots.forEach((slot, index) => {
+      if (slot.inert !== (index !== i)) slot.inert = index !== i;
+      slot.classList.toggle('near', Math.abs(index-i)<=1);
+      if (touch && Math.abs(index-i)>2 && slot.dataset.ready) {
+        slot.querySelectorAll('img[data-day]').forEach(img=>{
+          requested.delete(img);
+          img.removeAttribute('src');
+        });
+        slot.querySelector('.sheet')?.replaceChildren();
+        delete slot.dataset.ready;
+      }
+    });
     const destination = slots[i].firstElementChild;
     if (oldIndex !== i) slots[oldIndex].querySelector('.plate.large .magnify')?.click();
+    const gallery = destination.matches('.heroP,.viewP');
+    deck.classList.toggle('gallery',gallery);
+    fit.hidden = !gallery;
+    if (!gallery) deck.classList.remove('immersive');
+
     syncMenu(destination);
     if (!reduced.matches && animate && Math.abs(oldIndex - i) > 1) {
       destination.animate([{opacity:0.2},{opacity:1}], {duration:320,easing:'ease-out'});
@@ -171,7 +212,7 @@
   deck.addEventListener('pointerdown', e => {
     if (!e.isPrimary) { start = null; go(i); return; }
     if (e.target.closest('.sheet aside')) return;
-      if (e.button > 0 || zoomed() || e.target.closest('.ctrl, .lighting')) return;
+      if (e.button > 0 || zoomed() || e.target.closest('.ctrl, .lighting, #fit-photo')) return;
     start = { x: local(e), y: across(e), t: performance.now(), id: e.pointerId };
     dragging = false;
   });
@@ -188,14 +229,8 @@
   const end = e => {
     if (!start || e.pointerId !== start.id) return;
     const dx = local(e) - start.x, v = dx / Math.max(1, performance.now() - start.t);
-    const link = e.target.closest('a[href^="#"]');
     if (dragging) {
       if (dx < -W * .16 || v < -.45) go(i + 1); else if (dx > W * .16 || v > .45) go(i - 1); else go(i);
-    } else if (e.pointerType === 'touch' && link && !zoomed() &&
-               Math.abs(dx) < 8 && Math.abs(across(e) - start.y) < 8 &&
-               performance.now() - start.t < 500) {
-      const destination = indexOfSlide(link.hash.slice(1));
-      if (destination >= 0) go(destination);
     }
     start = null;
   };
@@ -205,11 +240,15 @@
   deck.addEventListener('click', e => {
     if (!dragging) return;
     dragging = false;
-    if (e.target.closest('.ctrl, .lighting')) return;
+    if (e.target.closest('.ctrl, .lighting, #fit-photo')) return;
     e.preventDefault();
     e.stopPropagation();
   }, true);
 
+  deck.addEventListener('click', e => {
+    if (!deck.classList.contains('gallery') || !e.target.closest('.heroP,.viewP') || zoomed()) return;
+    if (deck.classList.toggle('immersive')) prepare(i,true);
+  });
   // pinch-zoom: let the browser pan freely while zoomed in
   window.visualViewport?.addEventListener('resize', () => deck.classList.toggle('is-zoomed', zoomed()));
 
@@ -225,6 +264,7 @@
 
   // ---- keys, buttons, contents links ----
   addEventListener('keydown', e => {
+    if (e.key === 'Escape') deck.classList.remove('immersive');
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === ' ' && e.target.closest?.('a, button')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(i + 1); }

@@ -133,7 +133,7 @@
 .sheet .magnify,.sheet .layers{background:var(--paper)}
 .sheet-plan{height:100%;width:100%;object-fit:contain}
 @media screen{
-.track{height:calc(100% - 54px)}
+
 .deck{background:var(--night)}
 .ctrl{height:54px;bottom:0;left:0;transform:none;width:100%;border-radius:0;background:var(--night);padding:0 2vw;gap:clamp(4px,1vw,18px);font:500 14px var(--sans);letter-spacing:0}
 .ctrl select{background:var(--night);color:var(--paper);border:0;font:inherit;max-width:132px;cursor:pointer}
@@ -188,4 +188,111 @@
   .ctrl #fs,.ctrl #toc {display:none}
   .ctrl select {max-width:70px}
   .ctrl {gap:3px}
+}
+
+/* Balanced NB signature on the opening and closing credits */
+.studio-sign img {width:410px;height:auto;filter:brightness(0) invert(1) drop-shadow(0 1px 5px #24191455)}
+.cover__foot,.close__credits {align-items:center}
+.cover__foot .studio-sign {justify-self:center}
+@media screen {
+  .slot:not(.near) {visibility:hidden}
+  .ctrl {backdrop-filter:none;-webkit-backdrop-filter:none}
+  .phone {--edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  .phone.is-portrait {--edge:max(14px,env(safe-area-inset-top),env(safe-area-inset-bottom))}
+  .deck .track {height:100%}
+  .deck .slot>.page {top:calc(50% - 27px)}
+  .deck.phone .slot>:is(.heroP,.viewP) {
+    top:0;left:0;transform:none;width:100%;height:100%;--m:var(--edge);
+    background:#181410;
+  }
+  .deck.phone .slot>:is(.cover,.close) {
+    top:0;left:0;transform:none;width:100%;height:100%;--m:var(--edge)
+  }
+  .phone .cover__top {top:5%;font-size:10px;letter-spacing:.08em}
+  .phone .cover__body {top:15%}
+  .phone .cover__title {font-size:calc(var(--H) * .173);margin-top:10px}
+  .phone .cover__sub {font-size:13px;margin-top:12px}
+  .phone .cover .eyebrow {font-size:10px}
+  .phone .cover__foot {bottom:65px;gap:10px;padding-top:9px;font-size:11px;grid-template-columns:1fr 1.4fr 1fr}
+  .phone .cover__foot .k,.phone .close__credits .k {font-size:9px;margin-bottom:3px}
+  .phone .studio-sign img {width:min(230px,calc(var(--W) * .31))}
+  .phone .close__c {top:36%}
+  .phone .close .display {font-size:calc(var(--H) * .15)}
+  .phone .close__merci {font-size:23px;margin-top:13px}
+  .phone .closing-link {font-size:13px;margin-top:10px}
+  .phone .close__credits {bottom:68px;font-size:13px}
+  .phone .close__credits>div {padding:0 22px}
+  .phone :is(.heroP,.viewP) .run {top:12px;font-size:10px;padding:10px 0 12px;grid-template-columns:1fr 1fr 1fr}
+  .phone :is(.heroP,.viewP) .run__num {visibility:hidden}
+  .phone .heroP__body {bottom:66px;grid-template-columns:1fr 46%;gap:14px}
+  .phone .heroP__title {font-size:clamp(36px,calc(var(--H) * .13),72px)}
+  .phone .heroP__line {font-size:18px;margin-top:4px}
+  .phone .heroP__text {width:auto;font-size:13px;padding:0}
+  .phone .viewP__cap {bottom:65px}
+  .phone .viewP__idx {font-size:20px}
+  .phone :is(.heroP__shade,.viewP__shade) {background:linear-gradient(#140d0999,transparent 27%,transparent 45%,#140d09cc 88%)}
+  .deck:is(.gallery,:has(.slot:not([inert]) :is(.cover,.close))) .ctrl {background:#1c1713e8}
+  .phone .ctrl {padding-left:var(--edge)}
+  .phone:has(.lighting:not([hidden])) .ctrl {padding-right:calc(116px + var(--edge))}
+  .phone .lighting:not([hidden]) {right:var(--edge)}
+  .phone .ctrl button {height:38px;width:38px;flex-shrink:0}
+  .deck #fit-photo {cursor:pointer;position:absolute;z-index:5;right:var(--edge);top:7px;color:white;background:#1c1713a8;border:1px solid #fff6;border-radius:22px;padding:0 14px;height:36px;font:500 12px var(--sans)}
+  .deck.fit-photo :is(.heroP,.viewP) img {object-fit:contain}
+  .deck.immersive :is(.ctrl,.lighting,#fit-photo,.heroP>div,.viewP>div,.run,.hint) {visibility:hidden;pointer-events:none}
+}
+@media screen and (max-width:760px) and (orientation:landscape),screen and (max-height:760px) and (orientation:portrait) {
+  .phone .shortcuts a[href="#matieres"],.phone .shortcuts a[href="#mobilier"],.phone #count {display:none}
+}
+@media screen and (max-width:640px) and (orientation:landscape),screen and (max-height:640px) and (orientation:portrait) {
+  .phone .shortcuts {display:none}
+  .phone #prev {margin-left:auto}
+  .phone .cover__sub,.phone .heroP__text {display:none}
+  .phone .heroP__body {display:block}
+  .phone .cover__top {font-size:9px}
+}
+@media print {#fit-photo {display:none}}
+
+@media screen {
+  .track {overflow:visible} .deck {overflow:hidden}
+  .ctrl select,.sheet aside select {appearance:none;-webkit-appearance:none;background-color:transparent;color:inherit;padding-right:16px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:right 6px center,right 2px center;background-size:4px 4px;background-repeat:no-repeat}
+  .ctrl select {min-height:38px}
+  .ctrl select option {background:var(--night);color:var(--paper)}
+  .phone .cover__shade {background:linear-gradient(90deg,#18110ca3,transparent 85%),linear-gradient(#120e0966,transparent 30%,transparent 50%,#120e09c9 87%)}
+  .phone .cover__top {top:4%}
+  .phone .cover__body {top:16%}
+  .phone .cover__foot {bottom:64px}
+  .phone .cover .eyebrow {display:none}
+  .phone .cover__title {margin-top:0}
+  .phone .cover__foot .studio-sign img {width:min(254px,calc(var(--W)*.34))}
+}
+
+@media screen {
+  html,body {height:var(--viewport-height,100%)}
+}
+
+/* The signature bookends the presentation. The monogram follows the running title. */
+.run__brand {display:flex;align-items:center;gap:15px}
+.run__brand::before {
+  content:"";width:49px;height:25px;flex:none;
+  background:url("assets/nb-mark.svg") left center / contain no-repeat;
+}
+.run--light .run__brand::before {filter:invert(1)}
+@media screen {
+  .deck {--edge:max(3.5vw,env(safe-area-inset-right),env(safe-area-inset-left))}
+  .deck .slot>:is(.heroP,.viewP,.cover,.close) {background:#181410}
+  .deck:not(.phone) .slot>:is(.heroP,.viewP,.cover,.close) {
+    top:50%;width:calc(var(--W) / var(--s));height:calc(var(--H) / var(--s));
+  }
+  .deck:not(.phone) .cover__body {top:calc(50% - 260px - var(--bar) / 2)}
+  .deck:not(.phone) .close__c {top:calc(50% - var(--bar) / 2)}
+  .deck:not(.phone) :is(.heroP__body,.viewP__cap,.cover__foot,.close__credits) {bottom:calc(var(--bar) + 54px)}
+  .deck:not(.phone) :is(.heroP,.viewP) .run__num {visibility:hidden}
+  .deck:not(.phone) #fit-photo {top:calc(47 * var(--s) * 1px - 18px);right:calc(56 * var(--s) * 1px)}
+  .deck:not(.phone) :is(.heroP,.viewP) .run {padding-bottom:26px}
+  .phone :is(.heroP,.viewP) .run__brand {gap:8px}
+  .phone :is(.heroP,.viewP) .run__brand::before {width:34px;height:18px}
+  .phone :is(.heroP,.viewP) .run {padding:6px 0 10px}
+  .gallery .slot:not([inert]) .page {cursor:zoom-in}
+  .gallery.immersive .slot:not([inert]) .page {cursor:zoom-out}
+  .gallery.immersive .slot:not([inert]) img.bleed {cursor:zoom-out}
 }
