@@ -296,3 +296,48 @@
   .gallery.immersive .slot:not([inert]) .page {cursor:zoom-out}
   .gallery.immersive .slot:not([inert]) img.bleed {cursor:zoom-out}
 }
+
+/* Editorial spreads occupy the full stage above the navigation. */
+@media screen {
+  .deck .slot > :is(.paper,.sand) {
+    width:calc(var(--W) / var(--s));
+    height:calc((var(--H) - 54px) / var(--s));
+    max-width:none;
+    --m: max(48px, calc(var(--edge) / var(--s)));
+  }
+  .deck .slot > :is(.paper,.sand) .run {top:26px;padding-bottom:12px}
+  .deck :is(.intro__grid,.esprit__grid,.materials__grid,.plan-grid) {
+    inset:96px var(--m) 38px;
+    grid-template-columns:minmax(480px,32%) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+    gap:48px;
+  }
+  .deck .intro__grid {grid-template-columns:minmax(540px,34%) minmax(0,1fr)}
+  .deck .esprit__visual,.deck .esprit__img {height:100%;min-height:0;aspect-ratio:auto}
+  .deck .toc,.deck .material-swatches {
+    height:100%;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:22px;
+  }
+  .deck .toc__item,.deck .material-swatches figure,.deck .drawings a {
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .deck .toc__img,.deck .material-swatches img,.deck .drawings img {
+    flex:1 1 0;min-height:0;width:100%;aspect-ratio:auto;
+  }
+  .deck .objects img {object-fit:contain;background:var(--sand)}
+  .deck .plan-library {inset:96px var(--m) 38px;display:flex;flex-direction:column}
+  .deck .drawings {flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+  .deck .plan-grid {grid-template-columns:minmax(480px,28%) minmax(0,1fr)}
+  .deck .plan-preview {padding:0}
+  .deck .sheet .large {inset:-98px calc(-1 * var(--m)) -40px}
+  .phone :is(.paper,.sand) .run {font-size:19px}
+  .phone :is(.paper,.sand) .run__brand::before {width:58px;height:30px}
+  .phone :is(.intro__grid,.esprit__grid,.materials__grid,.plan-grid) {grid-template-columns:35% minmax(0,1fr)}
+  .phone .material-swatches figcaption,.phone .drawings a,.phone .section-links,.phone .plan-link {font-size:26px}
+  .phone .finishes small {font-size:21px}
+}
+@media screen {
+  .phone .toc__name {font-size:32px}
+  .phone .toc__page {font-size:18px}
+  .phone :is(.intro,.material-page) .lede {font-size:27px;line-height:1.35;margin-top:22px}
+  .phone .intro .section-links {gap:12px 22px}
+}

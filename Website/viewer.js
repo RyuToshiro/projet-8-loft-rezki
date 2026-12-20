@@ -31,20 +31,63 @@
     loadNear(i);
   }
 
-  const switchSound = new Audio('assets/switch-click.wav');
-  switchSound.volume = 0.38;
-  switchSound.preservesPitch = false;
-  switchSound.preload = 'none';
-
+  // Build a short mechanical snap locally. No network or media seek on taps.
+  let audioContext, snap;
+  const fallback = new Audio('assets/switch-click.wav?v=2');
+  fallback.preload = 'auto';
+  fallback.preservesPitch = false;
+  function prepareSound() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audioContext ??= new Context({ latencyHint: 'interactive' });
+      if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+      if (snap) return;
+      const rate = audioContext.sampleRate;
+      snap = audioContext.createBuffer(1, Math.ceil(rate * .086), rate);
+      const samples = snap.getChannelData(0);
+      // Spring release, then the lower stop of the rocker.
+      for (const [delay, pitch, level] of [[0, 1480, .25], [.014, 710, .43]]) {
+        let noise = 0;
+        const start = Math.round(delay * rate);
+        for (let n = start; n < samples.length; n++) {
+          const t = (n - start) / rate;
+          const phase = 2 * Math.PI * pitch * t;
+          noise = .55 * noise + .45 * (Math.random() * 2 - 1);
+          samples[n] += level * Math.min(1, t * 8000) * (
+            noise * 1.35 * Math.exp(-t * 510) +
+            .52 * Math.sin(phase) * Math.exp(-t * 190) +
+            .24 * Math.sin(phase * 2.37) * Math.exp(-t * 335) +
+            .3 * Math.sin(phase * .48) * Math.exp(-t * 105));
+        }
+      }
+    } catch { /* Silent switching remains available. */ }
+  }
+  lighting.addEventListener('pointerdown', prepareSound, {passive:true});
+  function playSwitch() {
+    prepareSound();
+    const speed = mode === 'night' ? .93 : 1.08;
+    try {
+      if (snap && audioContext.state !== 'closed') {
+        const hit = audioContext.createBufferSource();
+        hit.buffer = snap;
+        hit.playbackRate.value = speed;
+        hit.connect(audioContext.destination);
+        hit.start();
+        return;
+      }
+      fallback.playbackRate = speed;
+      fallback.currentTime = 0;
+      fallback.play().catch(() => {});
+    } catch { /* Audio restrictions must never block a visual change. */ }
+  }
   lightingButtons.forEach(button => button.addEventListener('click', () => {
     const selectedMode = button.dataset.lighting;
     if (selectedMode === mode) return;
     mode = selectedMode;
+    playSwitch();
     sessionStorageSet('rezki-lighting', mode);
     syncLighting();
-    switchSound.playbackRate = mode === 'night' ? 0.92 : 1.04;
-    switchSound.currentTime = 0;
-    switchSound.play().catch(() => {});
   }));
 
   let alternate;
