@@ -341,3 +341,7 @@
   .phone :is(.intro,.material-page) .lede {font-size:27px;line-height:1.35;margin-top:22px}
   .phone .intro .section-links {gap:12px 22px}
 }
+.run__brand {text-transform:none;letter-spacing:.035em;line-height:1.15}
+.phone .run__brand {letter-spacing:0}
+.phone .cover__top {gap:14px}
+.phone .cover__top span:last-child {text-align:right}

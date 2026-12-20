@@ -93,7 +93,7 @@ function showSheet(key,index=0) {
   const item=items[index], doc=item[3]||'ameublement';
   board.innerHTML=`<div class="plate"><button class="drawing-button" aria-label="Agrandir le dessin">${drawing(item)}</button>
     <button class="magnify">Agrandir ＋</button></div>
-    <aside><select aria-label="Changer de pièce">${Object.keys(rooms).map(k=>`<option value="${k}" ${key===k?'selected':''}>Loft Algérie　 /　${rooms[k][0]}</option>`).join('')}</select>
+    <aside><select aria-label="Changer de pièce">${Object.keys(rooms).map(k=>`<option value="${k}" ${key===k?'selected':''}>Cotes · ${rooms[k][0]}</option>`).join('')}</select>
     <p>Cotes en cm · ${title}</p><h2>${item[0]}</h2>
     ${items.map(([name,,rows],n)=>`<button class="detail-row" data-item="${n}" aria-expanded="${index===n}">${name}<span>${index===n?'⌄':'→'}</span></button>${index===n?rows.map(([label,value])=>`<div class="reading"><span>${label}</span><b>${String(value).replace(".",",")} cm</b></div>`).join(''):''}`).join('')}
     <a class="source-plan" href="assets/plans/${doc}.pdf" target="_blank" rel="noopener">Ouvrir le plan source ↗</a></aside>
