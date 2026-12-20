@@ -1,6 +1,6 @@
-# Projet 8 - Loft Rezki
+# Projet 8 - Loft Algérie
 
-Présentation d’aménagement intérieur du projet Rezki à Ghermoul. Ouvrir `Website/index.html` localement ou consulter le site déployé sur Netlify.
+Présentation d’aménagement intérieur du projet Loft Algérie à Rezki Ghermoul. Ouvrir `Website/index.html` localement ou consulter le site déployé sur Netlify.
 
 - 23 vues appariées en 4K UHD (3840 × 2160), sans horloge. Les fichiers WebP de `Website/assets/day` et `Website/assets/night` utilisent le même identifiant pour le même cadrage.
 - Dix plans PDF et leurs aperçus dans `Website/assets/plans`.
